@@ -1,0 +1,25 @@
+digraph G { fontname="DejaVu Sans"; bgcolor="white"; pad=0.4; nodesep=0.5; ranksep=0.75;
+  node [fontname="DejaVu Sans", fontsize=12, style="filled,rounded", shape=box, penwidth=1.2, margin="0.18,0.10"];
+  edge [fontname="DejaVu Sans", fontsize=10.5, penwidth=1.3, arrowsize=0.8]; rankdir=LR;
+  label=<<b>Orchestration-based saga</b><br/><font point-size="11">central orchestrator sends commands, participants reply</font>>; labelloc=t; fontsize=16;
+  client [label="Client", shape=ellipse, style=filled, fillcolor="#f3f4f6", color="#6b7280"];
+  order [label=<<b>order-service</b><br/>:8081>, fillcolor="#e8f1fd", color="#3b82f6", fontcolor="#1e3a5f"];
+  orch  [label=<<b>saga-orchestrator</b><br/>:8084<br/><font point-size="10">SagaInstance state machine</font>>, fillcolor="#efe7fd", color="#7c3aed", fontcolor="#3b1a78", penwidth=1.8];
+  pay   [label=<<b>payment-service</b><br/>:8082>, fillcolor="#e8f1fd", color="#3b82f6", fontcolor="#1e3a5f"];
+  ship  [label=<<b>shipping-service</b><br/>:8083>, fillcolor="#e8f1fd", color="#3b82f6", fontcolor="#1e3a5f"];
+  oe [label="order.events", shape=cds, style="filled", fillcolor="#fff7e0", color="#d4a017", fontcolor="#5c4400", fontname="DejaVu Sans Mono", fontsize=11, margin="0.12,0.06"]; oc [label="order.commands", shape=cds, style="filled", fillcolor="#fff7e0", color="#d4a017", fontcolor="#5c4400", fontname="DejaVu Sans Mono", fontsize=11, margin="0.12,0.06"];
+  pc [label="payment.commands", shape=cds, style="filled", fillcolor="#fff7e0", color="#d4a017", fontcolor="#5c4400", fontname="DejaVu Sans Mono", fontsize=11, margin="0.12,0.06"]; pr [label="payment.replies", shape=cds, style="filled", fillcolor="#fff7e0", color="#d4a017", fontcolor="#5c4400", fontname="DejaVu Sans Mono", fontsize=11, margin="0.12,0.06"];
+  sc [label="shipping.commands", shape=cds, style="filled", fillcolor="#fff7e0", color="#d4a017", fontcolor="#5c4400", fontname="DejaVu Sans Mono", fontsize=11, margin="0.12,0.06"]; sr [label="shipping.replies", shape=cds, style="filled", fillcolor="#fff7e0", color="#d4a017", fontcolor="#5c4400", fontname="DejaVu Sans Mono", fontsize=11, margin="0.12,0.06"];
+  odb [label="order_db", shape=cylinder, style="filled", fillcolor="#fde8ef", color="#d6336c", fontcolor="#6b1232", fontsize=10.5, margin="0.08,0.04"]; xdb [label="orchestrator_db", shape=cylinder, style="filled", fillcolor="#fde8ef", color="#d6336c", fontcolor="#6b1232", fontsize=10.5, margin="0.08,0.04"]; pdb [label="payment_db", shape=cylinder, style="filled", fillcolor="#fde8ef", color="#d6336c", fontcolor="#6b1232", fontsize=10.5, margin="0.08,0.04"]; sdb [label="shipping_db", shape=cylinder, style="filled", fillcolor="#fde8ef", color="#d6336c", fontcolor="#6b1232", fontsize=10.5, margin="0.08,0.04"];
+
+  client -> order [label="POST /api/orders"];
+  order -> odb [label="① create order", arrowhead=none, style=dotted];
+  order -> oe [label="② OrderCreated"]; oe -> orch;
+  orch -> pc [label="③ ProcessPayment\nRefundPayment"]; pc -> pay;
+  pay -> pr [label="④ PaymentCompleted\nPaymentFailed / Refunded"]; pr -> orch;
+  orch -> sc [label="⑤ InitiateShipping"]; sc -> ship;
+  ship -> sr [label="⑥ OrderShipped\nShippingFailed"]; sr -> orch;
+  orch -> oc [label="⑦ CompleteOrder\nCancelOrder"]; oc -> order [constraint=false];
+  orch -> xdb [arrowhead=none, style=dotted]; pay -> pdb [arrowhead=none, style=dotted]; ship -> sdb [arrowhead=none, style=dotted];
+  {rank=same; pc; sc; oc} {rank=same; pr; sr}
+}

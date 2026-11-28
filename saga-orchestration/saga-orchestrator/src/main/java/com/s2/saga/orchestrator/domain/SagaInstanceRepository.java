@@ -1,0 +1,12 @@
+package com.s2.saga.orchestrator.domain;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+import java.util.UUID;
+
+public interface SagaInstanceRepository extends JpaRepository<SagaInstance, UUID> {
+    Optional<SagaInstance> findByOrderId(UUID orderId);
+
+    boolean existsByOrderId(UUID orderId);
+}
