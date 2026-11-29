@@ -26,6 +26,11 @@ public class CustomerWallet {
     protected CustomerWallet() {
     }
 
+    public CustomerWallet(String customerId, BigDecimal balance) {
+        this.customerId = customerId;
+        this.balance = balance;
+    }
+
     public boolean canAfford(BigDecimal amount) {
         return balance.compareTo(amount) >= 0;
     }

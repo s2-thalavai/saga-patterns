@@ -4,6 +4,7 @@ Two **independent** Maven multi-module projects implementing the same *Order →
 two different ways.
 
 - **[HOW_TO_RUN.md](HOW_TO_RUN.md)**: setup, run, stop, ports, troubleshooting
+- **[TESTING.md](TESTING.md)**: unit, integration (Testcontainers) and performance (k6) tests
 - **[CLAUDE.md](CLAUDE.md)**: architecture rules and conventions for contributors and AI coding agents
 
 | | `saga-orchestration/` | `saga-choreography/` |
@@ -87,7 +88,6 @@ curl -X POST localhost:8081/api/orders -H 'Content-Type: application/json' -d '{
 
 ## Possible next steps
 - Saga timeouts: a scheduled job that fails sagas stuck in `PAYMENT_PENDING` / `SHIPPING_PENDING`.
-- Testcontainers integration tests (Postgres + Kafka) for each flow.
 - Debezium CDC instead of polling the outbox.
 - OpenTelemetry tracing across services (`spring-boot-starter-opentelemetry`).
 - Avro/Protobuf + Schema Registry for contracts instead of shared Java records.

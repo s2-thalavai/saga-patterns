@@ -117,8 +117,10 @@ docker compose exec postgres psql -U saga -d orchestrator_db \
 docker compose exec postgres psql -U saga -d payment_db \
   -c "update customer_wallet set balance = 100000 where customer_id = 'C-1001'"
 
-# Unit tests
-mvn test
+# Tests (see TESTING.md)
+mvn test                     # unit tests, no Docker
+mvn verify                   # + integration tests (Testcontainers, needs Docker)
+./scripts/perf-test.sh smoke # performance smoke test against the running stack
 ```
 
 ## Troubleshooting

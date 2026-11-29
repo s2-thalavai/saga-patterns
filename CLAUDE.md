@@ -98,9 +98,15 @@ Copy the structure of `shipping-service`: pom (depends on `common`), `Applicatio
 
 ## Testing
 
-- Unit tests (no Docker): `SagaInstanceTest` (orchestration), `OrderTest` (choreography). Use JUnit 5 and AssertJ.
-- End-to-end: `./scripts/demo.sh` against running services. Expected final C-1001 balance: 55,000.
-- Integration tests are not written yet; the planned approach is Testcontainers with Postgres and Kafka.
+See `TESTING.md`. Summary:
+- `mvn test`: unit tests (`*Test.java`, surefire). No Docker. Mock with Mockito; use `TestJson.codec()` for a real Jackson 3 codec.
+- `mvn verify`: plus integration tests (`*IT.java`, failsafe). Extend `com.s2.saga.common.test.AbstractIntegrationTest`
+  (from the `common` test-jar) and add `@SpringBootTest(webEnvironment = NONE)` on the IT class. Use `KafkaTestClient`
+  to send raw messages and `awaitMessage(topic, orderId, type, TIMEOUT)` to assert on outputs. Always use a fresh
+  random `orderId` per test, because containers and topics are shared across tests.
+- `./scripts/perf-test.sh [smoke|load|stress|spike]`: k6 against the running stack (`perf/saga-load-test.js`).
+- Tests run with `-Duser.timezone=UTC` (surefire/failsafe argLine) for the same reason as the `main()` methods.
+- When adding a message type: extend `JsonCodecTest`, the listener unit test, and the service IT.
 
 ## Code style
 
@@ -113,5 +119,6 @@ Copy the structure of `shipping-service`: pom (depends on `common`), `Applicatio
 
 - No saga timeouts (sagas stuck in `PAYMENT_PENDING` / `SHIPPING_PENDING` are not failed automatically).
 - With several instances of one service, the outbox relay can reorder messages for the same order.
+- No cross-service end-to-end JUnit test; `demo.sh` and the k6 test cover the full flow.
 - Contracts are shared Java records; Avro/Protobuf + Schema Registry would decouple them.
 - No tracing yet (OpenTelemetry).
